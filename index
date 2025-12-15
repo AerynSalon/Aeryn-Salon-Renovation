@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aeryn Salon - Renovasi Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#B794FF',
+                            DEFAULT: '#9B6BFF',
+                            dark: '#7A4BD1',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #9B6BFF 0%, #6B46C1 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="glass-header text-white p-4 sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-brand-dark font-bold text-xl">
+                    A
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">AERYN SALON</h1>
+                    <p class="text-xs opacity-80">Renovation Tracker</p>
+                </div>
+            </div>
+            <button onclick="toggleSettings()" class="hover:bg-white/20 p-2 rounded-full transition">
+                <i class="fas fa-cog text-xl"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-4 md:p-6 pb-24">
+        
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="glass-panel rounded-2xl p-5 shadow-lg border-l-4 border-brand">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Total Pengeluaran</p>
+                        <h2 class="text-2xl font-bold text-brand-dark mt-1" id="totalExpense">Rp 0</h2>
+                    </div>
+                    <div class="bg-brand/10 p-3 rounded-xl text-brand">
+                        <i class="fas fa-wallet text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-panel rounded-2xl p-5 shadow-lg border-l-4 border-blue-400">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Item Terbanyak</p>
+                        <h2 class="text-lg font-bold text-gray-700 mt-1" id="maxItem">-</h2>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-xl text-blue-500">
+                        <i class="fas fa-chart-bar text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5 shadow-lg border-l-4 border-green-400">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Status Koneksi</p>
+                        <h2 class="text-sm font-bold text-gray-700 mt-2 flex items-center gap-2" id="connectionStatus">
+                            <span class="w-2 h-2 rounded-full bg-red-500"></span> Offline / Lokal
+                        </h2>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-xl text-green-500">
+                        <i class="fas fa-link text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Input Form -->
+            <div class="lg:col-span-1">
+                <div class="glass-panel rounded-2xl p-6 shadow-xl sticky top-24">
+                    <h3 class="text-xl font-bold mb-4 text-brand-dark flex items-center gap-2">
+                        <i class="fas fa-plus-circle"></i> Input Biaya Baru
+                    </h3>
+                    
+                    <form id="expenseForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Tanggal</label>
+                            <input type="date" id="date" required 
+                                class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Nama Item / Jasa</label>
+                            <input type="text" id="itemName" placeholder="Contoh: Cat Tembok Dulux" required 
+                                class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Kategori</label>
+                            <select id="category" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent">
+                                <option value="Material">Material Bangunan</option>
+                                <option value="Furniture">Furniture & Interior</option>
+                                <option value="Tukang">Jasa Tukang</option>
+                                <option value="Elektronik">Elektronik & Lampu</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Nominal (Rp)</label>
+                            <input type="number" id="amount" placeholder="0" required min="1"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">Catatan (Opsional)</label>
+                            <textarea id="notes" rows="2" placeholder="Detail tambahan..."
+                                class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"></textarea>
+                        </div>
+
+                        <button type="submit" id="btnSubmit"
+                            class="w-full bg-brand hover:bg-brand-dark text-white font-semibold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                            <span>Simpan Data</span>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- List Data -->
+            <div class="lg:col-span-2">
+                <div class="glass-panel rounded-2xl p-6 shadow-xl h-full">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-gray-700">Riwayat Pengeluaran</h3>
+                        <button onclick="exportToCSV()" class="text-sm text-brand hover:underline font-medium">
+                            <i class="fas fa-file-export"></i> Download CSV
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-gray-400 text-xs border-b border-gray-100 uppercase tracking-wider">
+                                    <th class="p-3 font-medium">Tanggal</th>
+                                    <th class="p-3 font-medium">Item</th>
+                                    <th class="p-3 font-medium">Kategori</th>
+                                    <th class="p-3 font-medium text-right">Nominal</th>
+                                    <th class="p-3 font-medium text-center">Status</th>
+                                    <th class="p-3 font-medium text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseTableBody" class="text-sm text-gray-600">
+                                <!-- Data will be injected here -->
+                                <tr>
+                                    <td colspan="6" class="p-8 text-center text-gray-400">Belum ada data pengeluaran.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Social Footer -->
+        <div class="mt-8 text-center text-white/80 text-sm">
+            <p>Aeryn Salon - Buka Setiap Hari 09.00 - 19.00</p>
+            <div class="flex justify-center gap-4 mt-2">
+                <a href="https://instagram.com/aerynsalon" target="_blank" class="hover:text-white"><i class="fab fa-instagram"></i> @aerynsalon</a>
+                <a href="#" class="hover:text-white"><i class="fab fa-tiktok"></i> @aerynsalondepok</a>
+                <a href="https://wa.me/6281316801311" target="_blank" class="hover:text-white"><i class="fab fa-whatsapp"></i> 0813 1680 1311</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Pengaturan Google Sheet</h3>
+                <button onclick="toggleSettings()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="bg-blue-50 p-4 rounded-lg text-sm text-blue-800">
+                    <strong>Cara Setup:</strong>
+                    <ol class="list-decimal ml-4 mt-2 space-y-1">
+                        <li>Buka Google Sheet baru.</li>
+                        <li>Klik <strong>Extensions > Apps Script</strong>.</li>
+                        <li>Copy & Paste kode script (ada di bawah).</li>
+                        <li>Klik <strong>Deploy > New Deployment</strong>.</li>
+                        <li>Pilih type: <strong>Web App</strong>.</li>
+                        <li>Who has access: <strong>Anyone</strong> (Wajib).</li>
+                        <li>Copy URL yang dihasilkan ("macros.google.com...").</li>
+                        <li>Paste URL di bawah ini.</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-600 mb-1">Google Script Web App URL</label>
+                    <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/..." 
+                        class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent text-xs">
+                </div>
+
+                <div class="border-t pt-4">
+                     <p class="text-xs font-bold text-gray-500 mb-2">Kode Apps Script (Copy ini ke Google Sheet):</p>
+                     <textarea readonly class="w-full h-24 bg-gray-800 text-green-400 text-xs p-2 rounded font-mono" onclick="this.select()">
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  
+  if(sheet.getLastRow() === 0) {
+    sheet.appendRow(["Tanggal", "Item", "Kategori", "Nominal", "Catatan", "Waktu Input"]);
+  }
+  
+  sheet.appendRow([
+    data.date, 
+    data.item, 
+    data.category, 
+    data.amount, 
+    data.notes, 
+    new Date()
+  ]);
+  
+  return ContentService.createTextOutput(JSON.stringify({"result":"success"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+                </div>
+
+                <button onclick="saveSettings()" class="w-full bg-brand text-white font-semibold py-2 rounded-lg hover:bg-brand-dark transition">
+                    Simpan Koneksi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="fixed bottom-4 right-4 bg-white shadow-lg rounded-lg p-4 transform translate-y-20 opacity-0 transition duration-300 z-50 border-l-4 border-brand flex items-center gap-3">
+        <i class="fas fa-check-circle text-green-500 text-xl"></i>
+        <div>
+            <h4 class="font-bold text-sm text-gray-800" id="notifTitle">Berhasil</h4>
+            <p class="text-xs text-gray-500" id="notifMessage">Data disimpan.</p>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let expenses = JSON.parse(localStorage.getItem('aeryn_expenses')) || [];
+        let scriptUrl = localStorage.getItem('aeryn_script_url') || '';
+
+        // DOM Elements
+        const form = document.getElementById('expenseForm');
+        const tableBody = document.getElementById('expenseTableBody');
+        const totalEl = document.getElementById('totalExpense');
+        const connectionStatusEl = document.getElementById('connectionStatus');
+        const btnSubmit = document.getElementById('btnSubmit');
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('date').valueAsDate = new Date();
+            document.getElementById('scriptUrl').value = scriptUrl;
+            updateConnectionStatus();
+            renderTable();
+            calculateSummary();
+        });
+
+        // Toggle Settings
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Save Settings
+        function saveSettings() {
+            const url = document.getElementById('scriptUrl').value.trim();
+            if (url) {
+                localStorage.setItem('aeryn_script_url', url);
+                scriptUrl = url;
+                showNotification('Pengaturan Disimpan', 'URL Web App berhasil disimpan.');
+                toggleSettings();
+                updateConnectionStatus();
+            } else {
+                alert("URL tidak boleh kosong!");
+            }
+        }
+
+        function updateConnectionStatus() {
+            if(scriptUrl) {
+                connectionStatusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-green-500"></span> Terhubung ke Sheet';
+            } else {
+                connectionStatusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span> Offline (Simpan Lokal)';
+            }
+        }
+
+        // Form Submit Handler
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // UI Loading State
+            const originalBtnText = btnSubmit.innerHTML;
+            btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+            btnSubmit.disabled = true;
+
+            const newExpense = {
+                id: Date.now(),
+                date: document.getElementById('date').value,
+                item: document.getElementById('itemName').value,
+                category: document.getElementById('category').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                notes: document.getElementById('notes').value,
+                synced: false
+            };
+
+            // 1. Save to Local Storage first (Safety)
+            expenses.unshift(newExpense);
+            saveToLocal();
+
+            // 2. Try send to Google Sheet if URL exists
+            if (scriptUrl) {
+                try {
+                    // Note: 'no-cors' mode is used because Google Scripts often have CORS issues with simple fetch.
+                    // This means we won't get a readable JSON response, but the post will succeed.
+                    await fetch(scriptUrl, {
+                        method: 'POST',
+                        mode: 'no-cors', 
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(newExpense)
+                    });
+                    
+                    // Update sync status
+                    expenses[0].synced = true;
+                    saveToLocal();
+                    showNotification('Sukses', 'Data tersimpan di Google Sheet & Lokal.');
+                } catch (error) {
+                    console.error("Sheet Error:", error);
+                    showNotification('Info', 'Tersimpan Lokal. Gagal konek ke Sheet.');
+                }
+            } else {
+                showNotification('Tersimpan Lokal', 'Set URL di pengaturan untuk sinkron ke Sheet.');
+            }
+
+            // Reset Form & UI
+            form.reset();
+            document.getElementById('date').valueAsDate = new Date();
+            btnSubmit.innerHTML = originalBtnText;
+            btnSubmit.disabled = false;
+            
+            renderTable();
+            calculateSummary();
+        });
+
+        function saveToLocal() {
+            localStorage.setItem('aeryn_expenses', JSON.stringify(expenses));
+        }
+
+        function renderTable() {
+            tableBody.innerHTML = '';
+            
+            if (expenses.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-gray-400">Belum ada data pengeluaran.</td></tr>';
+                return;
+            }
+
+            expenses.forEach(exp => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 hover:bg-gray-50 transition';
+                
+                const syncIcon = exp.synced 
+                    ? '<span class="text-green-500 bg-green-100 px-2 py-1 rounded-full text-xs">Sheet <i class="fas fa-check"></i></span>' 
+                    : '<span class="text-orange-500 bg-orange-100 px-2 py-1 rounded-full text-xs">Lokal <i class="fas fa-database"></i></span>';
+
+                row.innerHTML = `
+                    <td class="p-3">${formatDate(exp.date)}</td>
+                    <td class="p-3 font-medium text-gray-800">${exp.item} <br> <span class="text-xs text-gray-400">${exp.notes}</span></td>
+                    <td class="p-3"><span class="bg-brand/10 text-brand-dark px-2 py-1 rounded text-xs">${exp.category}</span></td>
+                    <td class="p-3 text-right font-mono font-bold">${formatRupiah(exp.amount)}</td>
+                    <td class="p-3 text-center">${syncIcon}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteExpense(${exp.id})" class="text-red-400 hover:text-red-600 transition"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function deleteExpense(id) {
+            if(confirm('Hapus data ini dari tampilan lokal? (Data di Google Sheet tidak akan terhapus)')) {
+                expenses = expenses.filter(e => e.id !== id);
+                saveToLocal();
+                renderTable();
+                calculateSummary();
+            }
+        }
+
+        function calculateSummary() {
+            const total = expenses.reduce((sum, item) => sum + item.amount, 0);
+            totalEl.innerText = formatRupiah(total);
+
+            // Calculate max item (just simple categorization)
+            if(expenses.length > 0) {
+                const max = expenses.reduce((prev, current) => (prev.amount > current.amount) ? prev : current);
+                document.getElementById('maxItem').innerHTML = `${max.item}<br><span class="text-xs text-gray-500 font-normal">${formatRupiah(max.amount)}</span>`;
+            } else {
+                document.getElementById('maxItem').innerText = "-";
+            }
+        }
+
+        // Helpers
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        function showNotification(title, message) {
+            const notif = document.getElementById('notification');
+            document.getElementById('notifTitle').innerText = title;
+            document.getElementById('notifMessage').innerText = message;
+            
+            notif.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                notif.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+        
+        // Simple CSV Export
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Tanggal,Item,Kategori,Nominal,Catatan,Status\n";
+            
+            expenses.forEach(function(rowArray) {
+                let row = `${rowArray.date},"${rowArray.item}",${rowArray.category},${rowArray.amount},"${rowArray.notes}",${rowArray.synced ? 'Synced' : 'Local Only'}`;
+                csvContent += row + "\r\n";
+            });
+
+            var encodedUri = encodeURI(csvContent);
+            var link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "laporan_renovasi_aeryn.csv");
+            document.body.appendChild(link);
+            link.click();
+        }
+    </script>
+</body>
+</html>
